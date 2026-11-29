@@ -13,12 +13,16 @@ export const PRODUCTION_BACKEND_URL = "https://zygene.onrender.com/api";
  * or environment variable EXPO_PUBLIC_API_URL.
  */
 const getBaseUrl = () => {
-  if (process.env.EXPO_PUBLIC_API_URL) {
-    return process.env.EXPO_PUBLIC_API_URL;
+  let url = process.env.EXPO_PUBLIC_API_URL || PRODUCTION_BACKEND_URL;
+  if (!url || typeof url !== "string") {
+    url = PRODUCTION_BACKEND_URL;
   }
-
-  // Live deployed Render backend URL
-  return PRODUCTION_BACKEND_URL;
+  url = url.trim().replace(/\/+$/, "");
+  // Automatically ensure /api is present whether user provides https://zygene.onrender.com or with /api
+  if (!url.endsWith("/api")) {
+    url = `${url}/api`;
+  }
+  return url;
 };
 
 const BASE_URL = getBaseUrl();

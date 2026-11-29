@@ -36,46 +36,53 @@ app.use(express.json({
 
 // Health check
 
-app.get("/api/health", (req, res) => {
+const healthHandler = (req, res) => {
     res.json({
         message: "ZyGene API is running",
     });
-});
+};
 
-// Routes
+app.get("/api/health", healthHandler);
+app.get("/health", healthHandler);
+app.get("/", healthHandler);
 
-app.use("/api/auth", authRoutes);
+// Routes - supports both /api/* and root /*
 
-app.use("/api/fields", fieldRoutes);
+app.use(["/api/auth", "/auth"], authRoutes);
 
-app.use("/api/crops", cropRoutes);
+app.use(["/api/fields", "/fields"], fieldRoutes);
 
-app.use("/api/lifecycle", lifecycleRoutes);
+app.use(["/api/crops", "/crops"], cropRoutes);
 
-app.use("/api/measurements", measurementRoutes);
+app.use(["/api/lifecycle", "/lifecycle"], lifecycleRoutes);
 
-app.use("/api/photos", photoRoutes);
+app.use(["/api/measurements", "/measurements"], measurementRoutes);
 
-app.use("/api/irrigation", irrigationRoutes);
+app.use(["/api/photos", "/photos"], photoRoutes);
 
-app.use("/api/treatments", treatmentRoutes);
+app.use(["/api/irrigation", "/irrigation"], irrigationRoutes);
 
-app.use("/api/disease-pests", diseasePestRoutes);
-app.use("/api/disease-pest", diseasePestRoutes);
+app.use(["/api/treatments", "/treatments"], treatmentRoutes);
 
-app.use("/api/harvest", harvestRoutes);
+app.use(["/api/disease-pests", "/disease-pests", "/api/disease-pest", "/disease-pest"], diseasePestRoutes);
 
-app.use("/api/tasks", taskRoutes);
-app.use("/api/breeder/observations",trialObservationRoutes);
+app.use(["/api/harvest", "/harvest"], harvestRoutes);
+
+app.use(["/api/tasks", "/tasks"], taskRoutes);
+
+app.use(["/api/breeder/observations", "/breeder/observations"], trialObservationRoutes);
 
 // Breeder routes
 
-app.use("/api/breeder", breederRoutes);
-app.use("/api/breeder/programs",breedingProgramRoutes);
+app.use(["/api/breeder/programs", "/breeder/programs"], breedingProgramRoutes);
 
-app.use("/api/breeder/profile",breederProfileRoutes);
-app.use("/api/breeder/crosses",breedingCrossRoutes);
-app.use("/api/breeder/trials",breedingTrialRoutes);
+app.use(["/api/breeder/profile", "/breeder/profile"], breederProfileRoutes);
+
+app.use(["/api/breeder/crosses", "/breeder/crosses"], breedingCrossRoutes);
+
+app.use(["/api/breeder/trials", "/breeder/trials"], breedingTrialRoutes);
+
+app.use(["/api/breeder", "/breeder"], breederRoutes);
 
 // 404 Handler for undefined routes
 app.use((req, res) => {
