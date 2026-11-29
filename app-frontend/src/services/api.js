@@ -5,34 +5,20 @@ import { router } from "expo-router";
 import Constants from "expo-constants";
 
 const BACKEND_PORT = 4000;
+export const PRODUCTION_BACKEND_URL = "https://zygene.onrender.com/api";
 
 /**
  * Dynamically resolves the API base URL.
- * Automatically picks up the host IP from Expo's hostUri if running on a physical device,
- * uses the browser hostname on web, or falls back to localhost.
+ * Uses the live deployed Render backend URL (https://zygene.onrender.com/api)
+ * or environment variable EXPO_PUBLIC_API_URL.
  */
 const getBaseUrl = () => {
-  if (Platform.OS === "web") {
-    if (typeof window !== "undefined" && window.location && window.location.hostname) {
-      return `http://${window.location.hostname}:${BACKEND_PORT}/api`;
-    }
-    return `http://localhost:${BACKEND_PORT}/api`;
+  if (process.env.EXPO_PUBLIC_API_URL) {
+    return process.env.EXPO_PUBLIC_API_URL;
   }
 
-  // Auto-detect IP from Expo development server
-  const hostUri =
-    Constants.expoConfig?.hostUri ||
-    Constants.manifest2?.extra?.expoClient?.hostUri;
-
-  if (hostUri) {
-    const hostIp = hostUri.split(":")[0];
-    if (hostIp) {
-      return `http://${hostIp}:${BACKEND_PORT}/api`;
-    }
-  }
-
-  // Fallback to current local network Wi-Fi IP
-  return `http://192.168.1.93:${BACKEND_PORT}/api`;
+  // Live deployed Render backend URL
+  return PRODUCTION_BACKEND_URL;
 };
 
 const BASE_URL = getBaseUrl();
