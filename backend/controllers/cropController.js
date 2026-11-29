@@ -11,6 +11,7 @@ const createCrop = async (req, res) => {
       sowing_date,
       expected_harvest_date,
       notes,
+      image_url,
     } = req.body;
 
     if (!field_id || !crop_name) {
@@ -39,9 +40,10 @@ const createCrop = async (req, res) => {
         variety,
         sowing_date,
         expected_harvest_date,
-        notes
+        notes,
+        image_url
       )
-      VALUES ($1, $2, $3, $4, $5, $6)
+      VALUES ($1, $2, $3, $4, $5, $6, $7)
       RETURNING *
     `;
 
@@ -52,11 +54,42 @@ const createCrop = async (req, res) => {
       sowing_date || null,
       expected_harvest_date || null,
       notes || null,
+      image_url || null,
     ]);
+
+    const createdCrop = result.rows[0];
+
+    // If a photo was clicked at creation, also record it in lifecycle photos
+    if (image_url) {
+      try {
+        const lcQuery = `
+          INSERT INTO lifecycle_records (crop_id, stage, record_date, notes)
+          VALUES ($1, 'seed_sowing', $2, 'Initial planting photo recorded at crop creation')
+          RETURNING id
+        `;
+        const lcRes = await pool.query(lcQuery, [
+          createdCrop.id,
+          sowing_date || new Date().toISOString().split("T")[0],
+        ]);
+        if (lcRes.rows.length > 0) {
+          const photoQuery = `
+            INSERT INTO crop_photos (lifecycle_record_id, image_url, caption, captured_at)
+            VALUES ($1, $2, $3, CURRENT_TIMESTAMP)
+          `;
+          await pool.query(photoQuery, [
+            lcRes.rows[0].id,
+            image_url,
+            `${crop_name} - Planting photo`,
+          ]);
+        }
+      } catch (photoErr) {
+        console.warn("Could not create initial crop photo record:", photoErr.message);
+      }
+    }
 
     return res.status(201).json({
       message: "Crop created successfully",
-      crop: result.rows[0],
+      crop: createdCrop,
     });
   } catch (error) {
     console.error("Create crop error:", error.message);
@@ -144,6 +177,7 @@ const updateCrop = async (req, res) => {
       expected_harvest_date,
       crop_status,
       notes,
+      image_url,
     } = req.body;
 
     if (!crop_name) {
@@ -177,8 +211,9 @@ const updateCrop = async (req, res) => {
         sowing_date = COALESCE($3, sowing_date),
         expected_harvest_date = $4,
         crop_status = COALESCE($5, crop_status),
-        notes = $6
-      WHERE id = $7
+        notes = $6,
+        image_url = COALESCE($7, image_url)
+      WHERE id = $8
       RETURNING *
     `;
 
@@ -189,6 +224,7 @@ const updateCrop = async (req, res) => {
       expected_harvest_date || null,
       crop_status || null,
       notes || null,
+      image_url || null,
       crop_id,
     ]);
 
