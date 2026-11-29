@@ -37,17 +37,30 @@
       "expo-status-bar",
       "expo-web-browser",
       "expo-sqlite",
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "extraProguardRules": "-keep class * extends androidx.room.RoomDatabase { <init>(); }\n-keep class * extends androidx.work.InputMerger { <init>(); }"
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
     },
     "extra": {
-      "router": {},
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
       "eas": {
-        "projectId": "bc6ead3d-a227-4521-8cbb-4aae70d56895"
+        "projectId": "99e7baa6-2ce0-4bb0-bcd5-8bf930aba231"
       }
-    }
+    },
+    "owner": "nishit_doshi"
   }
 }
